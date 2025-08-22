@@ -11,12 +11,15 @@ const beamsClient = new Beams({
 // Auth endpoint hit by the Flutter SDK during setUserId()
 router.get("/beams/auth", async (req, res) => {
   try {
+    console.log("1");
+
     // Example: in production, verify JWT or session here
     const userId = req.query.user_id; // Or derive from auth middleware
     if (!userId) return res.status(400).json({ error: "missing user_id" });
-
+    console.log(userId);
     // Generate Beams token for this user
     const token = beamsClient.generateToken(userId);
+    console.log(token);
     return res.json(token);
   } catch (e) {
     console.error(e);
@@ -26,12 +29,33 @@ router.get("/beams/auth", async (req, res) => {
 
 // Publish to a specific user
 router.post("/beams/publish", async (req, res) => {
-  const { userId, title, body, data } = req.body;
+  const { userId } = req.body;
+
+  // Hardcoded notification details
+  const title = "New Message";
+  const body = "You have received a new notification!";
+  const data = { type: "chat", screen: "inbox" };
+
   try {
     const result = await beamsClient.publishToUsers([userId], {
-      apns: { aps: { alert: { title, body } }, data },
-      fcm: { notification: { title, body }, data },
+      apns: {
+        aps: {
+          alert: {
+            title,
+            body,
+          },
+        },
+        data,
+      },
+      fcm: {
+        notification: {
+          title,
+          body,
+        },
+        data,
+      },
     });
+
     res.json(result);
   } catch (e) {
     console.error(e);
